@@ -1,0 +1,19 @@
+services:
+  - type: worker
+    name: media-bot
+    runtime: docker
+    plan: starter
+    autoDeploy: true
+    disk:
+      name: bot-data
+      mountPath: /data
+      sizeGB: 1
+    envVars:
+      - key: BOT_TOKEN
+        sync: false
+      - key: SUPER_ADMIN_IDS
+        sync: false
+      - key: DB_PATH
+        value: /data/bot.db
+      - key: COOKIES_FILE
+        value: /data/cookies.txt
