@@ -30,6 +30,9 @@ python main.py
 5. YouTube botdan himoyalanishi chiqsa, Chrome'dan YouTube `cookies.txt` eksport qiling va `base64 -w 0 cookies.txt` natijasini Render → Environment → `COOKIES_B64` ga Secret sifatida kiriting. `COOKIES_FILE=/data/cookies.txt` bo'lib qolsin.
 6. Deploy → Logs'da "Start polling" chiqishini kuting.
 
+### TelegramConflictError
+Bir xil bot tokeni bilan faqat bitta polling instance ishlashi mumkin. Render'da eski service'ni o'chiring yoki to'xtating, lokal kompyuterdagi `python main.py` jarayonini ham to'xtating va Render'da **Background Worker** ishlayotganini tekshiring. Web Service tanlansa, Render "No open ports detected" ko'rsatadi; bot uchun Blueprint/Worker tanlanadi.
+
 ## Admin
 `/admin` — statistika, foydalanuvchilar, xabar yuborish, manbalar, musiqa tizimi, majburiy obuna, adminlar, sozlamalar.
 Majburiy obuna uchun bot kanalda **admin** bo'lishi kerak.

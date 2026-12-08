@@ -3,6 +3,7 @@ services:
     name: media-bot
     runtime: docker
     plan: starter
+    numInstances: 1
     autoDeploy: true
     disk:
       name: bot-data

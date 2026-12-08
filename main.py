@@ -6,6 +6,7 @@ from logging.handlers import RotatingFileHandler
 from aiogram import Bot, Dispatcher
 from aiogram.client.default import DefaultBotProperties
 from aiogram.enums import ParseMode
+from aiogram.exceptions import TelegramConflictError
 
 import config
 from database.db import db
@@ -58,6 +59,14 @@ async def main():
 
     try:
         await bot.delete_webhook(drop_pending_updates=False)  # eski webhook bo'lsa, polling to'silmasin
+        # Bir xil token bilan faqat bitta getUpdates oqimi ishlashi mumkin.
+        # Ikkinchi instance bo'lsa, aiogram'ning cheksiz retry sikliga kirmaymiz.
+        try:
+            await bot.get_updates(offset=-1, limit=1, timeout=0)
+        except TelegramConflictError as e:
+            logging.critical("Telegram conflict: boshqa bot instance ishlayapti. "
+                             "Render'da faqat bitta Worker qoldiring va lokal botni to'xtating.")
+            raise SystemExit(2) from e
         await dp.start_polling(bot)
     finally:
         await db.close()
