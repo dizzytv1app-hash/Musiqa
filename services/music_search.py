@@ -31,6 +31,14 @@ _sc = SoundCloud()
 _yt_alt = YouTube()
 _yt_alt.extra_opts = {"extractor_args": {"youtube": {"player_client": ["tv", "web_safari", "mweb"]}}}
 
+
+def _needs_youtube_retry(detail: str) -> bool:
+    text = detail.lower()
+    return any(marker in text for marker in (
+        "sign in to confirm", "confirm you're human", "confirm you are human",
+        "not a bot", "use --cookies", "format is not available",
+    ))
+
 MIN_SEC, MAX_SEC = 30, 600  # 10 daqiqadan uzun yozuvlar (miks, konsert) chiqarilmaydi
 
 
@@ -155,9 +163,9 @@ async def download_audio(track: Track, bitrate: int, workdir: Path, max_bytes: i
         try:
             return await _yt.download(info, "a", "", bitrate, workdir, max_bytes)
         except MediaError as e0:
-            if "format is not available" not in (e0.detail or "").lower():
+            if not _needs_youtube_retry(e0.detail or ""):
                 raise
-            log.warning("youtube format yo'q, boshqa klientlar bilan qayta urinish")
+            log.warning("youtube bloklandi yoki format topilmadi, alternativ klient bilan qayta urinish")
             return await _yt_alt.download(info, "a", "", bitrate, workdir, max_bytes)
     except MediaError as e:
         if e.kind == "toolarge":

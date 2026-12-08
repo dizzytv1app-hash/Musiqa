@@ -17,3 +17,5 @@ services:
         value: /data/bot.db
       - key: COOKIES_FILE
         value: /data/cookies.txt
+      - key: COOKIES_B64
+        sync: false

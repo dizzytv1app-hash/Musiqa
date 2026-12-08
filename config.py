@@ -22,14 +22,20 @@ LOG_DIR.mkdir(exist_ok=True)
 
 COOKIES_FILE = os.getenv("COOKIES_FILE", "")  # ixtiyoriy: cookies.txt yo'li
 
-# Shell/disk bo'lmasa: cookies.txt ni base64 qilib COOKIES_B64 o'zgaruvchisiga qo'ying
+# Render kabi muhitlarda cookies.txt ni base64 qilib COOKIES_B64 o'zgaruvchisiga qo'ying.
+# Persistent disk mavjud bo'lsa, faylni /data/cookies.txt ga yozib saqlaymiz.
 _b64 = os.getenv("COOKIES_B64", "").strip()
 if _b64 and not (COOKIES_FILE and Path(COOKIES_FILE).is_file()):
     try:
         import base64
-        import tempfile
-        _p = Path(tempfile.gettempdir()) / "cookies.txt"
-        _p.write_bytes(base64.b64decode(_b64))
+        _p = Path(COOKIES_FILE) if COOKIES_FILE else Path("/data/cookies.txt")
+        try:
+            _p.parent.mkdir(parents=True, exist_ok=True)
+            _p.write_bytes(base64.b64decode(_b64, validate=True))
+        except (OSError, ValueError):
+            import tempfile
+            _p = Path(tempfile.gettempdir()) / "cookies.txt"
+            _p.write_bytes(base64.b64decode(_b64, validate=True))
         COOKIES_FILE = str(_p)
     except Exception as _e:  # noqa: BLE001
         print(f"COOKIES_B64 o'qilmadi: {_e}")

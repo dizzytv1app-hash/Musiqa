@@ -74,12 +74,13 @@ class Platform:
 
     def _opts(self, download: bool = False) -> dict:
         opts = {"quiet": True, "no_warnings": True, "noplaylist": True, "socket_timeout": 20,
-                "retries": 2, **self.extra_opts}
+                "retries": 2, "fragment_retries": 2, "skip_unavailable_fragments": True,
+                "check_formats": False, **self.extra_opts}
         if config.COOKIES_FILE and Path(config.COOKIES_FILE).is_file():
             opts["cookiefile"] = config.COOKIES_FILE
         if download:
             opts["playlist_items"] = "1"
-            opts["concurrent_fragment_downloads"] = 4   # bo'laklarni parallel yuklash
+            opts["concurrent_fragment_downloads"] = 8   # bo'laklarni parallel yuklash
             opts["http_chunk_size"] = 10 * 1024 * 1024  # YouTube tezlik cheklovini kamaytiradi
         return opts
 
